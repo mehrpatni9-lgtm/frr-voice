@@ -60,7 +60,7 @@ textarea{min-height:7.5rem;resize:vertical}
   <header class="hero">
     <p class="eyebrow">For Jay and Aditya</p>
     <h1>Your voice on LinkedIn</h1>
-    <p class="lede">Ten questions, about five minutes. Tap your picks, talk through four, and two practical ones at the end. This sets the tone for everything we write in your name.</p>
+    <p class="lede">Ten questions, about five minutes. Tap your picks, talk through three, and two practical ones at the end. This sets the tone for everything we write in your name.</p>
   </header>
   <div id="form"></div>
   <section class="send">
@@ -76,13 +76,13 @@ var Q = [
   {id:"known", t:"On LinkedIn, you'd like to be known as…", hint:"Pick one.", type:"one", o:["The advisor families trust with a big decision","The expert on residency and citizenship abroad","A leader of a family business","The person who knows money and markets"]},
   {id:"words", t:"How should you sound?", hint:"Pick up to three.", type:"many", max:3, o:["Calm","Direct","Warm","Expert","Data-led","Reassuring","Personal","Bold"]},
   {part:"2 · What you'd share"},
-  {id:"share", t:"Would you share…", type:"grid", rows:["Conferences and events you attend","Roadshows and client meetings","Client journeys, never names","Rule and price changes, country by country","Your view on the news","Your own story and the family business","FRR Shares and the markets","Life outside work"]},
+  {id:"share", t:"Would you share…", type:"grid", rows:["Conferences and events you attend","Roadshows and seminars","Partners you work with","Awards and the work behind them","Rule and price changes, country by country","Your view on the news","Your own story and the family business","FRR Shares and the markets"]},
+  {id:"lead", t:"Which programmes should your posts lead with?", hint:"Pick up to three.", type:"many", max:3, o:["EB-5, USA","Portugal","Greece","Grenada","Italy","Malta residence","UAE Golden Visa"]},
   {id:"camera", t:"On camera, you're happy to…", hint:"Pick one.", type:"one", o:["Record short videos","Talk, and we turn it into posts","Photos only","Start with text"]},
   {part:"3 · In your words", note:"Tap the mic and speak as you would to a client. Your words appear as text you can edit."},
-  {id:"family", t:"A family you helped that you still think about. What happened?", hint:"No names.", type:"talk"},
+  {id:"change", t:"What's changing in your world that families don't see yet?", type:"talk"},
   {id:"wrong", t:"What do families get wrong when they first come to you?", type:"talk"},
   {id:"why", t:"Why should a family choose FRR?", type:"talk"},
-  {id:"never", t:"Anything we should never say in your name, or FRR's?", type:"talk"},
   {part:"4 · Two practical things"},
   {id:"profiles", t:"Could we see anonymised profiles of families who've worked with FRR?", hint:"Only to understand who to look for next, never in posts. No names.", type:"one", o:["Yes","Not right now"]},
   {id:"rules", t:"FRR's compliance rules for social posts", hint:"Attach the document, or type the main rules. We set them up once and every post follows them.", type:"rules"}
