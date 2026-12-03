@@ -61,7 +61,7 @@ textarea{min-height:7.5rem;resize:vertical}
   <header class="hero">
     <p class="eyebrow">For Jay and Aditya</p>
     <h1>Your voice on LinkedIn</h1>
-    <p class="lede">Ten questions, about five minutes. Tap your picks, talk through three, and two practical ones at the end. This sets the tone for everything we write in your name.</p>
+    <p class="lede">Ten questions, about five minutes. Tap your picks, write three short answers, and two practical ones at the end. This sets the tone for everything we write in your name.</p>
   </header>
   <div id="form"></div>
   <section class="send">
@@ -80,7 +80,7 @@ var Q = [
   {id:"share", t:"Would you share…", type:"grid", rows:["Conferences and events you attend","Roadshows and seminars","Partners you work with","Awards and the work behind them","Rule and price changes, country by country","Your view on the news","Your own story and the family business","FRR Shares and the markets"]},
   {id:"lead", t:"Rank the programmes you'd most like to grow through social", hint:"Tap them in order, first to last. Tap again to undo.", type:"rank", o:["EB-5, USA","Portugal","Greece","Grenada","Italy","Malta residence","UAE Golden Visa"]},
   {id:"camera", t:"On camera, you're happy to…", hint:"Pick one.", type:"one", o:["Record short videos","Talk, and we turn it into posts","Photos only","Start with text"]},
-  {part:"3 · In your words", note:"Tap the mic and answer as you would a client across the table. Your words appear as text you can edit."},
+  {part:"3 · In your words", note:"Answer as you would a client across the table. Type here, or talk it through with your JOS and have it email your answers to Mehr at mehrpatni9@gmail.com."},
   {id:"against", t:"Which programme do you most often advise a family against, and why?", hint:"For example, a citizenship that would cost them their Indian passport, or EB-5 when a child is close to 21.", type:"talk"},
   {id:"where", t:"Where do most of your clients come from today, and how does that starting point change your advice?", hint:"India, the UAE, Singapore, the US. Money already abroad, where they pay tax, where the children will study.", type:"talk"},
   {id:"next", t:"Which change in the next year will matter most to your clients, and what should they do now?", hint:"The 2027 EB-5 amount, Portugal's 10-year citizenship rule, Caribbean reforms, the US Gold Card.", type:"talk"},
@@ -139,9 +139,9 @@ Q.forEach(function(q){
     var rt=el('<textarea placeholder="Or type them here"></textarea>');rt.value=A[q.id]||"";rt.oninput=function(){A[q.id]=rt.value;save()};
     box.appendChild(fl);box.appendChild(fn);box.appendChild(rt);
   } else {
-    var ta=el('<textarea placeholder="Talk or type"></textarea>');ta.value=A[q.id]||"";
+    var ta=el('<textarea placeholder="Type your answer"></textarea>');ta.value=A[q.id]||"";
     ta.oninput=function(){A[q.id]=ta.value;save()};
-    if(SR){
+    if(false){
       var m=el('<div class="mic"><button type="button" class="micbtn">'+micSVG+'<span>Tap to talk</span></button></div>');
       var mb=m.querySelector("button"),lab=mb.querySelector("span");
       mb.onclick=function(){
@@ -156,7 +156,6 @@ Q.forEach(function(q){
         mb.classList.add("live");lab.textContent="Listening, tap to stop";rec.start()};
       box.appendChild(m);
     } else {
-      box.appendChild(el('<p class="micnote">Tip: tap the mic on your keyboard to talk instead of typing.</p>'));
     }
     box.appendChild(ta);
   }
