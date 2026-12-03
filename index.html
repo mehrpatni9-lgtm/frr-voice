@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Your voice on LinkedIn | FRR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f4ee;--card:#fff;--navy:#0e1323;--navy2:#1b2440;--orange:#f06a21;--orange-wash:#fdeee5;--soft:#545a66;--faint:#8a8f99;--rule:rgba(14,19,35,.12);--serif:"Fraunces",Georgia,serif;--sans:"Inter",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font-family:var(--sans);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:42rem;margin:0 auto;padding:0 16px 7rem}
+.bar{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:42rem;margin:0 auto;padding:.6rem 16px;display:flex;align-items:center;gap:.9rem}
+.bar img{height:30px}
+.track{flex:1;height:5px;background:#e8e2d8;border-radius:5px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--orange);transition:width .3s}
+.count{font-size:.85rem;color:var(--faint);white-space:nowrap}
+.hero{background:var(--navy);color:#fff;margin:0 -16px;padding:2.4rem 20px 2rem}
+.eyebrow{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin:0 0 .6rem;font-weight:600}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.1rem,8vw,2.9rem);line-height:1.1;margin:0 0 .9rem}
+.lede{font-size:1.1rem;color:#d6d9e0;margin:0}
+.part{margin:2.4rem 0 .4rem;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);font-weight:600}
+.q{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:1.2rem 1.1rem 1.1rem;margin:.8rem 0}
+.q h2{font-family:var(--serif);font-weight:600;font-size:1.3rem;line-height:1.25;margin:0 0 .3rem}
+.hint{color:var(--soft);font-size:.95rem;margin:0 0 .8rem}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem}
+.opt{border:1.5px solid var(--rule);background:#fff;border-radius:999px;padding:.6rem 1rem;font:inherit;font-size:1rem;color:var(--navy);cursor:pointer;text-align:left}
+.opt.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.opt.soft{color:var(--soft);border-style:dashed}
+.other{display:none;margin-top:.6rem}
+.other.show{display:block}
+input[type=text],textarea{width:100%;font:inherit;font-size:1rem;border:1.5px solid var(--rule);border-radius:12px;padding:.75rem .9rem;background:#fff;color:var(--navy)}
+textarea{min-height:7.5rem;resize:vertical}
+.grid .row{display:flex;flex-direction:column;gap:.45rem;padding:.75rem 0;border-top:1px solid var(--rule)}
+.grid .row:first-child{border-top:0;padding-top:0}
+.grid .lab{font-weight:500}
+.ynm{display:flex;gap:.45rem}
+.ynm .opt{flex:1;text-align:center;padding:.5rem .4rem}
+.mic{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
+.micbtn{display:inline-flex;align-items:center;gap:.55rem;border:0;border-radius:999px;background:var(--orange);color:#fff;font:inherit;font-weight:600;font-size:1rem;padding:.7rem 1.2rem;cursor:pointer}
+.micbtn svg{width:20px;height:20px}
+.micbtn.live{background:var(--navy);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,106,33,.5)}50%{box-shadow:0 0 0 10px rgba(240,106,33,0)}}
+.micnote{font-size:.9rem;color:var(--faint)}
+.send{margin-top:2.2rem;background:var(--navy);color:#fff;border-radius:18px;padding:1.5rem 1.2rem}
+.send p{margin:0 0 1rem;color:#d6d9e0}
+.btn{border:0;border-radius:999px;background:var(--orange);color:#fff;font:inherit;font-weight:600;font-size:1.1rem;padding:.9rem 1.6rem;cursor:pointer;width:100%}
+.saved{font-size:.9rem;color:#aab0bc;margin:.8rem 0 0}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in"><img src="logo.png" alt="FRR Immigration"><div class="track"><div class="fill" id="fill"></div></div><span class="count" id="count">0 of 9</span></div></div>
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">For Jay and Aditya</p>
+    <h1>Your voice on LinkedIn</h1>
+    <p class="lede">Nine questions, about five minutes. Tap your picks, then talk through the last four. This sets the tone for everything we write in your name.</p>
+  </header>
+  <div id="form"></div>
+  <section class="send">
+    <p>Skip anything you like. Your answers come straight to Mehr.</p>
+    <button class="btn" type="button" id="submit">Send to Mehr</button>
+    <p class="saved" id="saved" aria-live="polite">Saved on this phone until you send.</p>
+  </section>
+</div>
+<script>
+var Q = [
+  {id:"who", t:"Who's answering?", type:"one", o:["Jay","Aditya"], noExtras:true, notCounted:true},
+  {part:"1 · How you come across"},
+  {id:"known", t:"On LinkedIn, you'd like to be known as…", hint:"Pick one.", type:"one", o:["The advisor families trust with a big decision","The expert on US immigration","A leader of a family business","The person who knows money and markets"]},
+  {id:"words", t:"How should you sound?", hint:"Pick up to three.", type:"many", max:3, o:["Calm","Direct","Warm","Expert","Data-led","Reassuring","Personal","Bold"]},
+  {part:"2 · What you'd share"},
+  {id:"share", t:"Would you share…", type:"grid", rows:["Conferences and events you attend","Roadshows and client meetings","Client journeys, never names","US rule and market updates","Your view on the news","Your own story and the family business","FRR Shares and the markets","Life outside work"]},
+  {id:"camera", t:"On camera, you're happy to…", hint:"Pick one.", type:"one", o:["Record short videos","Talk, and we turn it into posts","Photos only","Start with text"]},
+  {id:"together", t:"Making posts together, you'd prefer…", hint:"Pick one.", type:"one", o:["We draft, you approve","You share a thought, we build it","You write, we polish"]},
+  {part:"3 · In your words", note:"Tap the mic and speak as you would to a client. Your words appear as text you can edit."},
+  {id:"family", t:"A family you helped that you still think about. What happened?", hint:"No names.", type:"talk"},
+  {id:"wrong", t:"What do families get wrong when they first come to you?", type:"talk"},
+  {id:"why", t:"Why should a family choose FRR?", type:"talk"},
+  {id:"never", t:"Anything we should never say in your name, or FRR's?", type:"talk"}
+];
+var KEY="frr-linkedin-form-v1", A={};
+try{A=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){A={}}
+function save(){localStorage.setItem(KEY,JSON.stringify(A));progress()}
+function el(h){var d=document.createElement("div");d.innerHTML=h.trim();return d.firstChild}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition, active=null;
+var micSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+var root=document.getElementById("form");
+Q.forEach(function(q){
+  if(q.part){root.appendChild(el('<p class="part">'+q.part+'</p>'));if(q.note)root.appendChild(el('<p class="hint">'+q.note+'</p>'));return}
+  var box=el('<section class="q"><h2>'+q.t+'</h2>'+(q.hint?'<p class="hint">'+q.hint+'</p>':'')+'</section>');
+  if(q.type==="one"||q.type==="many"){
+    var cur=A[q.id]||(q.type==="many"?[]:"");
+    var wrap=el('<div class="opts"></div>');
+    var opts=q.o.concat(q.noExtras?[]:["Not sure yet","Write your own"]);
+    var other=el('<div class="other"><input type="text" placeholder="In your words"></div>');
+    var inp=other.querySelector("input");inp.value=A[q.id+"_own"]||"";
+    inp.oninput=function(){A[q.id+"_own"]=inp.value;save()};
+    opts.forEach(function(o){
+      var b=el('<button type="button" class="opt'+(o==="Not sure yet"||o==="Write your own"?' soft':'')+'">'+o+'</button>');
+      var on=q.type==="many"?cur.indexOf(o)>-1:cur===o; if(on)b.classList.add("on");
+      if(o==="Write your own"&&on)other.classList.add("show");
+      b.onclick=function(){
+        if(q.type==="one"){A[q.id]=(A[q.id]===o?"":o);wrap.querySelectorAll(".opt").forEach(function(x){x.classList.remove("on")});if(A[q.id])b.classList.add("on")}
+        else{var a=A[q.id]||[];var i=a.indexOf(o);if(i>-1)a.splice(i,1);else{if(q.max&&a.filter(function(x){return x!=="Not sure yet"&&x!=="Write your own"}).length>=q.max&&o!=="Not sure yet"&&o!=="Write your own")return;a.push(o)}A[q.id]=a;b.classList.toggle("on")}
+        var showOther=q.type==="one"?A[q.id]==="Write your own":(A[q.id]||[]).indexOf("Write your own")>-1;
+        other.classList.toggle("show",showOther);if(showOther)inp.focus();save()};
+      wrap.appendChild(b)});
+    box.appendChild(wrap);if(!q.noExtras)box.appendChild(other);
+  } else if(q.type==="grid"){
+    var g=el('<div class="grid"></div>');A[q.id]=A[q.id]||{};
+    q.rows.forEach(function(r){
+      var row=el('<div class="row"><span class="lab">'+r+'</span><div class="ynm"></div></div>');
+      ["Yes","Maybe","No"].forEach(function(v){
+        var b=el('<button type="button" class="opt">'+v+'</button>');if(A[q.id][r]===v)b.classList.add("on");
+        b.onclick=function(){A[q.id][r]=A[q.id][r]===v?"":v;row.querySelectorAll(".opt").forEach(function(x){x.classList.remove("on")});if(A[q.id][r])b.classList.add("on");save()};
+        row.querySelector(".ynm").appendChild(b)});
+      g.appendChild(row)});
+    box.appendChild(g);
+  } else {
+    var ta=el('<textarea placeholder="Talk or type"></textarea>');ta.value=A[q.id]||"";
+    ta.oninput=function(){A[q.id]=ta.value;save()};
+    if(SR){
+      var m=el('<div class="mic"><button type="button" class="micbtn">'+micSVG+'<span>Tap to talk</span></button></div>');
+      var mb=m.querySelector("button"),lab=mb.querySelector("span");
+      mb.onclick=function(){
+        if(active&&active.btn===mb){active.stop();return}
+        if(active)active.stop();
+        var rec=new SR();rec.lang="en-IN";rec.continuous=true;rec.interimResults=true;
+        var base=ta.value?ta.value.replace(/\s*$/," "):"",live=true;
+        rec.onresult=function(e){var fin="",tmp="";for(var i=0;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t}ta.value=base+fin+tmp;A[q.id]=ta.value;save()};
+        rec.onend=function(){if(live){base=ta.value?ta.value.replace(/\s*$/," "):"";try{rec.start()}catch(x){}}};
+        rec.onerror=function(ev){if(ev.error==="not-allowed"){live=false;lab.textContent="Allow the mic to talk";}};
+        active={btn:mb,stop:function(){live=false;rec.stop();mb.classList.remove("live");lab.textContent="Tap to talk";active=null}};
+        mb.classList.add("live");lab.textContent="Listening, tap to stop";rec.start()};
+      box.appendChild(m);
+    } else {
+      box.appendChild(el('<p class="micnote">Tip: tap the mic on your keyboard to talk instead of typing.</p>'));
+    }
+    box.appendChild(ta);
+  }
+  root.appendChild(box);
+});
+function answered(q){var v=A[q.id];if(q.type==="grid")return v&&Object.keys(v).some(function(k){return v[k]});if(Array.isArray(v))return v.length>0;return !!(v&&String(v).trim())}
+function progress(){var qs=Q.filter(function(q){return q.id&&!q.notCounted});var n=qs.filter(answered).length;document.getElementById("count").textContent=n+" of "+qs.length;document.getElementById("fill").style.width=(100*n/qs.length)+"%"}
+progress();
+function summary(){
+  var out=["FRR LinkedIn answers from "+(A.who||"(name not picked)"),""];
+  Q.forEach(function(q){
+    if(q.part){out.push("## "+q.part);return}
+    if(q.notCounted)return;
+    var v=A[q.id],txt;
+    if(q.type==="grid"){txt=q.rows.map(function(r){return "   "+r+": "+((v&&v[r])||"-")}).join("\n");out.push("- "+q.t+"\n"+txt);return}
+    txt=Array.isArray(v)?v.join("; "):(v||"").trim();
+    if(A[q.id+"_own"])txt=(txt?txt+"; ":"")+"In their words: "+A[q.id+"_own"];
+    out.push("- "+q.t+"\n   "+(txt||"skipped"));
+  });
+  return out.join("\n");
+}
+document.getElementById("submit").onclick=function(){
+  var btn=this,note=document.getElementById("saved");
+  if(active)active.stop();
+  if(btn.disabled)return;btn.disabled=true;btn.textContent="Sending...";
+  var body=new URLSearchParams({_subject:"FRR LinkedIn answers: "+(A.who||"FRR"),_template:"box",_captcha:"false",Answers:summary()});
+  fetch("https://formsubmit.co/ajax/f762ce9bdab3fb81a174184167408f95",{method:"POST",body:body})
+  .then(function(r){return r.json()})
+  .then(function(j){if(String(j.success)!=="true")throw new Error(j.message);btn.disabled=false;btn.textContent="Send again";note.textContent="Thank you. Your answers are with Mehr. Change anything above and send again any time."})
+  .catch(function(){btn.disabled=false;btn.textContent="Try again";note.textContent="That didn't go through. Please tap Try again."});
+};
+</script>
+</body>
+</html>
