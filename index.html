@@ -30,6 +30,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.1rem,8vw,2.9rem);l
 .opts{display:flex;flex-wrap:wrap;gap:.5rem}
 .opt{border:1.5px solid var(--rule);background:#fff;border-radius:999px;padding:.6rem 1rem;font:inherit;font-size:1rem;color:var(--navy);cursor:pointer;text-align:left}
 .opt.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.opt em{font-style:normal;font-weight:600;color:var(--orange)}
 .opt.soft{color:var(--soft);border-style:dashed}
 .other{display:none;margin-top:.6rem}
 .other.show{display:block}
@@ -77,7 +78,7 @@ var Q = [
   {id:"words", t:"How should you sound?", hint:"Pick up to three.", type:"many", max:3, o:["Calm","Direct","Warm","Expert","Data-led","Reassuring","Personal","Bold"]},
   {part:"2 · What you'd share"},
   {id:"share", t:"Would you share…", type:"grid", rows:["Conferences and events you attend","Roadshows and seminars","Partners you work with","Awards and the work behind them","Rule and price changes, country by country","Your view on the news","Your own story and the family business","FRR Shares and the markets"]},
-  {id:"lead", t:"Which programmes should your posts lead with?", hint:"Pick up to three.", type:"many", max:3, o:["EB-5, USA","Portugal","Greece","Grenada","Italy","Malta residence","UAE Golden Visa"]},
+  {id:"lead", t:"Rank the programmes you'd most like to grow through social", hint:"Tap them in order, first to last. Tap again to undo.", type:"rank", o:["EB-5, USA","Portugal","Greece","Grenada","Italy","Malta residence","UAE Golden Visa"]},
   {id:"camera", t:"On camera, you're happy to…", hint:"Pick one.", type:"one", o:["Record short videos","Talk, and we turn it into posts","Photos only","Start with text"]},
   {part:"3 · In your words", note:"Tap the mic and answer as you would a client across the table. Your words appear as text you can edit."},
   {id:"against", t:"Which programme do you most often advise a family against, and why?", hint:"For example, a citizenship that would cost them their Indian passport, or EB-5 when a child is close to 21.", type:"talk"},
@@ -115,6 +116,12 @@ Q.forEach(function(q){
         other.classList.toggle("show",showOther);if(showOther)inp.focus();save()};
       wrap.appendChild(b)});
     box.appendChild(wrap);if(!q.noExtras)box.appendChild(other);
+  } else if(q.type==="rank"){
+    var rw=el('<div class="opts"></div>');A[q.id]=A[q.id]||[];
+    var paint=function(){rw.querySelectorAll(".opt").forEach(function(b){var i=A[q.id].indexOf(b.dataset.v);b.classList.toggle("on",i>-1);b.querySelector("em").textContent=i>-1?(i+1)+" ":""})};
+    q.o.forEach(function(o){var b=el('<button type="button" class="opt"><em></em>'+o+'</button>');b.dataset.v=o;
+      b.onclick=function(){var a=A[q.id],i=a.indexOf(o);if(i>-1)a.splice(i,1);else a.push(o);paint();save()};rw.appendChild(b)});
+    box.appendChild(rw);paint();
   } else if(q.type==="grid"){
     var g=el('<div class="grid"></div>');A[q.id]=A[q.id]||{};
     q.rows.forEach(function(r){
@@ -165,7 +172,7 @@ function summary(){
     if(q.notCounted)return;
     var v=A[q.id],txt;
     if(q.type==="grid"){txt=q.rows.map(function(r){return "   "+r+": "+((v&&v[r])||"-")}).join("\n");out.push("- "+q.t+"\n"+txt);return}
-    txt=Array.isArray(v)?v.join("; "):(v||"").trim();
+    txt=Array.isArray(v)?(q.type==="rank"?v.map(function(x,i){return (i+1)+". "+x}).join("; "):v.join("; ")):(v||"").trim();
     if(q.type==="rules"&&A.rules_file)txt=(txt?txt+"; ":"")+"File attached: "+A.rules_file;
     if(A[q.id+"_own"])txt=(txt?txt+"; ":"")+"In their words: "+A[q.id+"_own"];
     out.push("- "+q.t+"\n   "+(txt||"skipped"));
