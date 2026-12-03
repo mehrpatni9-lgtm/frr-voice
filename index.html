@@ -49,6 +49,8 @@ textarea{min-height:7.5rem;resize:vertical}
 .send{margin-top:2.2rem;background:var(--navy);color:#fff;border-radius:18px;padding:1.5rem 1.2rem}
 .send p{margin:0 0 1rem;color:#d6d9e0}
 .btn{border:0;border-radius:999px;background:var(--orange);color:#fff;font:inherit;font-weight:600;font-size:1.1rem;padding:.9rem 1.6rem;cursor:pointer;width:100%}
+.file{display:inline-flex;align-items:center;gap:.5rem;border:1.5px dashed var(--orange);color:var(--orange);font-weight:600;border-radius:999px;padding:.6rem 1.1rem;cursor:pointer;margin-bottom:.4rem}
+.file input{display:none}
 .saved{font-size:.9rem;color:#aab0bc;margin:.8rem 0 0}
 </style>
 </head>
@@ -58,7 +60,7 @@ textarea{min-height:7.5rem;resize:vertical}
   <header class="hero">
     <p class="eyebrow">For Jay and Aditya</p>
     <h1>Your voice on LinkedIn</h1>
-    <p class="lede">Nine questions, about five minutes. Tap your picks, then talk through the last four. This sets the tone for everything we write in your name.</p>
+    <p class="lede">Nine questions, about five minutes. Tap your picks, talk through four, and share your compliance rules. This sets the tone for everything we write in your name.</p>
   </header>
   <div id="form"></div>
   <section class="send">
@@ -76,12 +78,13 @@ var Q = [
   {part:"2 · What you'd share"},
   {id:"share", t:"Would you share…", type:"grid", rows:["Conferences and events you attend","Roadshows and client meetings","Client journeys, never names","US rule and market updates","Your view on the news","Your own story and the family business","FRR Shares and the markets","Life outside work"]},
   {id:"camera", t:"On camera, you're happy to…", hint:"Pick one.", type:"one", o:["Record short videos","Talk, and we turn it into posts","Photos only","Start with text"]},
-  {id:"together", t:"Making posts together, you'd prefer…", hint:"Pick one.", type:"one", o:["We draft, you approve","You share a thought, we build it","You write, we polish"]},
   {part:"3 · In your words", note:"Tap the mic and speak as you would to a client. Your words appear as text you can edit."},
   {id:"family", t:"A family you helped that you still think about. What happened?", hint:"No names.", type:"talk"},
   {id:"wrong", t:"What do families get wrong when they first come to you?", type:"talk"},
   {id:"why", t:"Why should a family choose FRR?", type:"talk"},
-  {id:"never", t:"Anything we should never say in your name, or FRR's?", type:"talk"}
+  {id:"never", t:"Anything we should never say in your name, or FRR's?", type:"talk"},
+  {part:"4 · Rules we follow"},
+  {id:"rules", t:"FRR's compliance rules for social posts", hint:"Attach the document, or type the main rules. We set them up once and every post follows them.", type:"rules"}
 ];
 var KEY="frr-linkedin-form-v1", A={};
 try{A=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){A={}}
@@ -121,6 +124,12 @@ Q.forEach(function(q){
         row.querySelector(".ynm").appendChild(b)});
       g.appendChild(row)});
     box.appendChild(g);
+  } else if(q.type==="rules"){
+    var fl=el('<label class="file"><input type="file" name="attachment" id="rulesfile" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"><span>Attach a file</span></label>');
+    var fn=el('<p class="micnote" id="fname"></p>');
+    fl.querySelector("input").onchange=function(){var f=this.files[0];fn.textContent=f?("Attached: "+f.name):"";A.rules_file=f?f.name:"";save()};
+    var rt=el('<textarea placeholder="Or type them here"></textarea>');rt.value=A[q.id]||"";rt.oninput=function(){A[q.id]=rt.value;save()};
+    box.appendChild(fl);box.appendChild(fn);box.appendChild(rt);
   } else {
     var ta=el('<textarea placeholder="Talk or type"></textarea>');ta.value=A[q.id]||"";
     ta.oninput=function(){A[q.id]=ta.value;save()};
@@ -145,7 +154,7 @@ Q.forEach(function(q){
   }
   root.appendChild(box);
 });
-function answered(q){var v=A[q.id];if(q.type==="grid")return v&&Object.keys(v).some(function(k){return v[k]});if(Array.isArray(v))return v.length>0;return !!(v&&String(v).trim())}
+function answered(q){var v=A[q.id];if(q.type==="rules"&&A.rules_file)return true;if(q.type==="grid")return v&&Object.keys(v).some(function(k){return v[k]});if(Array.isArray(v))return v.length>0;return !!(v&&String(v).trim())}
 function progress(){var qs=Q.filter(function(q){return q.id&&!q.notCounted});var n=qs.filter(answered).length;document.getElementById("count").textContent=n+" of "+qs.length;document.getElementById("fill").style.width=(100*n/qs.length)+"%"}
 progress();
 function summary(){
@@ -156,21 +165,24 @@ function summary(){
     var v=A[q.id],txt;
     if(q.type==="grid"){txt=q.rows.map(function(r){return "   "+r+": "+((v&&v[r])||"-")}).join("\n");out.push("- "+q.t+"\n"+txt);return}
     txt=Array.isArray(v)?v.join("; "):(v||"").trim();
+    if(q.type==="rules"&&A.rules_file)txt=(txt?txt+"; ":"")+"File attached: "+A.rules_file;
     if(A[q.id+"_own"])txt=(txt?txt+"; ":"")+"In their words: "+A[q.id+"_own"];
     out.push("- "+q.t+"\n   "+(txt||"skipped"));
   });
   return out.join("\n");
 }
 document.getElementById("submit").onclick=function(){
-  var btn=this,note=document.getElementById("saved");
   if(active)active.stop();
-  if(btn.disabled)return;btn.disabled=true;btn.textContent="Sending...";
-  var body=new URLSearchParams({_subject:"FRR LinkedIn answers: "+(A.who||"FRR"),_template:"box",_captcha:"false",Answers:summary()});
-  fetch("https://formsubmit.co/ajax/f762ce9bdab3fb81a174184167408f95",{method:"POST",body:body})
-  .then(function(r){return r.json()})
-  .then(function(j){if(String(j.success)!=="true")throw new Error(j.message);btn.disabled=false;btn.textContent="Send again";note.textContent="Thank you. Your answers are with Mehr. Change anything above and send again any time."})
-  .catch(function(){btn.disabled=false;btn.textContent="Try again";note.textContent="That didn't go through. Please tap Try again."});
+  var f=document.createElement("form");f.method="POST";f.enctype="multipart/form-data";
+  f.action="https://formsubmit.co/f762ce9bdab3fb81a174184167408f95";
+  var add=function(n,v){var i=document.createElement("input");i.type="hidden";i.name=n;i.value=v;f.appendChild(i)};
+  add("_subject","FRR LinkedIn answers: "+(A.who||"FRR"));add("_template","box");add("_captcha","false");
+  add("_next",location.href.split("?")[0]+"?sent=1");add("Answers",summary());
+  var file=document.getElementById("rulesfile");
+  if(file&&file.files.length){f.appendChild(file)}
+  document.body.appendChild(f);this.disabled=true;this.textContent="Sending...";f.submit();
 };
+if(location.search.indexOf("sent=1")>-1){document.getElementById("saved").textContent="Thank you. Your answers are with Mehr. Change anything above and send again any time.";document.getElementById("submit").textContent="Send again"}
 </script>
 </body>
 </html>
