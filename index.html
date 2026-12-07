@@ -179,18 +179,30 @@ function summary(){
   });
   return out.join("\n");
 }
+var GF="https://docs.google.com/forms/d/e/1FAIpQLSeQp3wXROP9E6V74CEOyCIN0jr8C01PzFdEeYOzVOQEA7UfMQ/formResponse";
+var MAIL="mehrpatni9@gmail.com";
+function mailLink(){return "mailto:"+MAIL+"?subject="+encodeURIComponent("FRR LinkedIn answers: "+(A.who||"FRR"))+"&body="+encodeURIComponent(summary())}
 document.getElementById("submit").onclick=function(){
   if(active)active.stop();
-  var f=document.createElement("form");f.method="POST";f.enctype="multipart/form-data";
-  f.action="https://formsubmit.co/f762ce9bdab3fb81a174184167408f95";
-  var add=function(n,v){var i=document.createElement("input");i.type="hidden";i.name=n;i.value=v;f.appendChild(i)};
-  add("_subject","FRR LinkedIn answers: "+(A.who||"FRR"));add("_template","box");add("_captcha","false");
-  add("_next",location.href.split("?")[0]+"?sent=1");add("Answers",summary());
-  var file=document.getElementById("rulesfile");
-  if(file&&file.files.length){f.appendChild(file)}
-  document.body.appendChild(f);this.disabled=true;this.textContent="Sending...";f.submit();
+  var btn=this,note=document.getElementById("saved");
+  if(btn.disabled)return;btn.disabled=true;btn.textContent="Sending...";
+  var text=summary();
+  var body=new URLSearchParams();body.append("entry.270317910",A.who||"");body.append("entry.1906493740",text);
+  // backup copy by email when the email service is up; never blocks the main send
+  try{var fd=new FormData();fd.append("_subject","FRR LinkedIn answers: "+(A.who||"FRR"));fd.append("_captcha","false");fd.append("_template","box");fd.append("Answers",text);
+    var file=document.getElementById("rulesfile");if(file&&file.files.length)fd.append("attachment",file.files[0]);
+    fetch("https://formsubmit.co/ajax/f762ce9bdab3fb81a174184167408f95",{method:"POST",body:fd}).catch(function(){});}catch(e){}
+  fetch(GF,{method:"POST",mode:"no-cors",body:body})
+  .then(function(){
+    btn.disabled=false;btn.textContent="Send again";
+    var f=document.getElementById("rulesfile");
+    note.innerHTML="Thank you. Your answers are with Mehr."+((f&&f.files.length)?' Please also email the rules file to <a style="color:#f06a21" href="mailto:'+MAIL+'">'+MAIL+'</a>.':"");
+  })
+  .catch(function(){
+    btn.disabled=false;btn.textContent="Try again";
+    note.innerHTML='That didn\'t go through. Your answers are saved here. <a style="color:#f06a21" href="'+mailLink()+'">Send them by email instead</a>.';
+  });
 };
-if(location.search.indexOf("sent=1")>-1){document.getElementById("saved").textContent="Thank you. Your answers are with Mehr. Change anything above and send again any time.";document.getElementById("submit").textContent="Send again"}
 </script>
 </body>
 </html>
